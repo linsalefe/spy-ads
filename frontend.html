@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meta Offers Miner - Busca de Ofertas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .search-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        select, input[type="number"] {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .status.loading {
+            display: block;
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+        
+        .status.success {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .offer-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .offer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .score-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .score-high {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .score-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .score-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .page-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .niche-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .stat {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .stat strong {
+            color: #333;
+            display: block;
+            font-size: 16px;
+        }
+        
+        .platforms {
+            margin-top: 10px;
+        }
+        
+        .platform-icon {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            font-size: 11px;
+            margin-right: 5px;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 10px;
+            color: #666;
+        }
+        
+        .no-results h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Meta Offers Miner</h1>
+            <p class="subtitle">Descubra ofertas low ticket escaladas no Meta Ads (Brasil)</p>
+        </header>
+        
+        <div class="search-section">
+            <h2>Buscar Ofertas</h2>
+            <div class="search-form">
+                <input type="text" id="searchInput" placeholder="Digite palavras-chave (ex: emagrecer, ganhar dinheiro, bíblia)">
+                <button id="searchBtn" onclick="buscarOfertas()">🔍 Buscar</button>
+            </div>
+            
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Nicho</label>
+                    <select id="nichoFilter">
+                        <option value="">Todos</option>
+                        <option value="emagrecimento">Emagrecimento</option>
+                        <option value="dinheiro_online">Dinheiro Online</option>
+                        <option value="relacionamento">Relacionamento</option>
+                        <option value="beleza">Beleza</option>
+                        <option value="saude">Saúde</option>
+                        <option value="cursos">Cursos</option>
+                        <option value="cristao">Cristão</option>
+                        <option value="materiais_professores">Materiais Professores</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Preço Mínimo (R$)</label>
+                    <input type="number" id="minPrice" placeholder="Ex: 19.90">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Preço Máximo (R$)</label>
+                    <input type="number" id="maxPrice" placeholder="Ex: 97.00">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Dias Ativos Mín.</label>
+                    <input type="number" id="minDays" placeholder="Ex: 7">
+                </div>
+            </div>
+            
+            <div id="status" class="status"></div>
+        </div>
+        
+        <div id="results" class="results"></div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8000';
+        
+        async function buscarOfertas() {
+            const searchInput = document.getElementById('searchInput').value.trim();
+            const searchBtn = document.getElementById('searchBtn');
+            const status = document.getElementById('status');
+            const results = document.getElementById('results');
+            
+            if (!searchInput) {
+                alert('Digite pelo menos uma palavra-chave!');
+                return;
+            }
+            
+            // Desabilitar botão
+            searchBtn.disabled = true;
+            searchBtn.textContent = '⏳ Buscando...';
+            
+            // Mostrar status
+            status.className = 'status loading';
+            status.textContent = '🔄 Coletando anúncios da Meta API... Isso pode levar até 2 minutos.';
+            
+            results.innerHTML = '';
+            
+            try {
+                // 1. Disparar coleta
+                const terms = searchInput.split(',').map(t => t.trim());
+                
+                const collectResponse = await fetch(`${API_URL}/admin/collect`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ search_terms: terms })
+                });
+                
+                if (!collectResponse.ok) throw new Error('Erro ao disparar coleta');
+                
+                // 2. Aguardar processamento (2 minutos)
+                await new Promise(resolve => setTimeout(resolve, 120000));
+                
+                // 3. Buscar ofertas
+                await carregarOfertas();
+                
+                status.className = 'status success';
+                status.textContent = '✅ Busca concluída! Veja os resultados abaixo.';
+                
+            } catch (error) {
+                status.className = 'status error';
+                status.textContent = '❌ Erro: ' + error.message;
+                console.error(error);
+            } finally {
+                searchBtn.disabled = false;
+                searchBtn.textContent = '🔍 Buscar';
+            }
+        }
+        
+        async function carregarOfertas() {
+            const results = document.getElementById('results');
+            const niche = document.getElementById('nichoFilter').value;
+            const minPrice = document.getElementById('minPrice').value;
+            const maxPrice = document.getElementById('maxPrice').value;
+            const minDays = document.getElementById('minDays').value;
+            
+            let url = `${API_URL}/offers?limit=100`;
+            if (niche) url += `&niche=${niche}`;
+            if (minPrice) url += `&min_price=${minPrice}`;
+            if (maxPrice) url += `&max_price=${maxPrice}`;
+            if (minDays) url += `&min_days_active=${minDays}`;
+            
+            const response = await fetch(url);
+            const data = await response.json();
+            
+            if (data.data.length === 0) {
+                results.innerHTML = '<div class="no-results"><h3>Nenhuma oferta encontrada</h3><p>Tente ajustar os filtros ou buscar outros termos.</p></div>';
+                return;
+            }
+            
+            results.innerHTML = data.data.map(offer => criarCardOferta(offer)).join('');
+        }
+        
+        function criarCardOferta(offer) {
+            const scoreClass = offer.score >= 70 ? 'score-high' : offer.score >= 40 ? 'score-medium' : 'score-low';
+            const priceText = offer.price_min && offer.price_max 
+                ? `R$ ${offer.price_min.toFixed(2)} - R$ ${offer.price_max.toFixed(2)}`
+                : offer.price_min 
+                ? `R$ ${offer.price_min.toFixed(2)}`
+                : 'Preço não detectado';
+            
+            const platforms = offer.platforms || [];
+            const platformsHtml = platforms.map(p => 
+                `<span class="platform-icon">${p === 'facebook' ? '📘 FB' : '📷 IG'}</span>`
+            ).join('');
+            
+            return `
+                <div class="offer-card">
+                    <div class="score-badge ${scoreClass}">⭐ ${offer.score.toFixed(1)}</div>
+                    <div class="page-name">${offer.page_name || 'Sem nome'}</div>
+                    ${offer.niche ? `<span class="niche-tag">${offer.niche}</span>` : ''}
+                    <div class="platforms">${platformsHtml}</div>
+                    <div class="stats">
+                        <div class="stat">
+                            <strong>${offer.days_active || 0}</strong>
+                            Dias ativos
+                        </div>
+                        <div class="stat">
+                            <strong>${offer.variations_count || 0}</strong>
+                            Variações
+                        </div>
+                        <div class="stat" style="grid-column: 1/-1;">
+                            <strong>${priceText}</strong>
+                            Faixa de preço
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Carregar ofertas ao iniciar
+        window.onload = () => {
+            carregarOfertas();
+        };
+        
+        // Aplicar filtros ao mudar
+        document.getElementById('nichoFilter').onchange = carregarOfertas;
+    </script>
+</body>
+</html>
